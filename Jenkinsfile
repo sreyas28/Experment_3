@@ -32,7 +32,8 @@ pipeline {
 		stage('Security Scan') {
 			steps {
 				sh 'tflint --init && tflint --format compact'
-        sh 'trivy config . --format json --output tfsec-report.json --exit-code 0'
+        sh 'curl -sSL -o junit.tpl https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/junit.tpl'
+        sh 'trivy config . --format template --template "@junit.tpl" --output tfsec-report.xml --exit-code 0'
         sh 'trivy config . --severity HIGH,CRITICAL --exit-code 1'
 			}
 			post {
