@@ -8,8 +8,8 @@ pipeline {
 	}
 
 	environment {
-		AWS_ACCESS_KEY_ID = credentials('aws-access-key-id')
-		AWS_SECRET_ACCESS_KEY = credentials('aws-secret-access-key')
+		AWS_ACCESS_KEY_ID = credentials('ACCESS_KEY_AWS')
+		AWS_SECRET_ACCESS_KEY = credentials('SECRET_ACCESS_KEY_AWS')
 		AWS_DEFAULT_REGION = 'ap-south-1'
 		TF_IN_AUTOMATION = 'true'
 	}
@@ -32,8 +32,8 @@ pipeline {
 		stage('Security Scan') {
 			steps {
 				sh 'tflint --init && tflint --format compact'
-				sh "tfsec . --format junit --out tfsec-report.xml --soft-fail"
-				sh 'tfsec . --minimum-severity HIGH'
+        sh 'trivy config . --format template --template "@/usr/local/share/trivy/templates/junit.tpl" --output tfsec-report.xml --exit-code 0'
+        sh 'trivy config . --severity HIGH,CRITICAL --exit-code 1'
 			}
 			post {
 				always {
