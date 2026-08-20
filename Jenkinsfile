@@ -52,7 +52,7 @@ pipeline {
 		}
 
 		stage('Approval') {
-			when { branch 'main' }
+			when { branch 'master' }
 			steps {
 				timeout(time: 30, unit: 'MINUTES') {
 					input message: 'Apply the archived plan to the cloud account?', ok: 'Apply'
@@ -61,7 +61,7 @@ pipeline {
 		}
 
 		stage('Apply') {
-			when { branch 'main' }
+			when { branch 'master' }
 			steps {
 				sh 'terraform apply -input=false tfplan'
 			}
